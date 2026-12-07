@@ -1,15 +1,18 @@
 package yags.test;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
+@Component
 @RequiredArgsConstructor
 public class TestClient {
 
-    private final TestRestTemplate restTemplate;
+    private final RestTestClient client;
 
-    public ResponseEntity<?> getPlayer(String playerId) {
-        return restTemplate.getForEntity("/getPlayer/{playerId}", Void.class, playerId);
+    public RestTestClient.ResponseSpec getPlayer(String playerId) {
+        return client.get()
+                .uri("/getPlayer/{playerId}", playerId)
+                .exchange();
     }
 }

@@ -5,9 +5,9 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
-import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 public class TestClientExtension implements ParameterResolver {
 
@@ -21,7 +21,7 @@ public class TestClientExtension implements ParameterResolver {
     public @Nullable Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext)
             throws ParameterResolutionException {
         ApplicationContext applicationContext = SpringExtension.getApplicationContext(extensionContext);
-        TestRestTemplate restTemplate = applicationContext.getBean(TestRestTemplate.class);
-        return new TestClient(restTemplate);
+        var client = applicationContext.getBean(RestTestClient.class);
+        return new TestClient(client);
     }
 }

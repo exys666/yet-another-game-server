@@ -1,7 +1,6 @@
 package yags.test;
 
 import org.mockserver.client.MockServerClient;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -26,15 +25,19 @@ public class MockServerConfig {
 
     @Bean
     @Primary
-    @Qualifier("configClient")
     public RestClient configClient(RestClient.Builder restClientBuilder, MockServerContainer mockServerContainer) {
         return restClientBuilder.baseUrl(mockServerContainer.getEndpoint()).build();
     }
 
     @Bean
     @Primary
-    @Qualifier("configClient")
     public RestClient newsClient(RestClient.Builder restClientBuilder, MockServerContainer mockServerContainer) {
+        return restClientBuilder.baseUrl(mockServerContainer.getEndpoint()).build();
+    }
+
+    @Bean
+    @Primary
+    public RestClient playerProfileClient(RestClient.Builder restClientBuilder, MockServerContainer mockServerContainer) {
         return restClientBuilder.baseUrl(mockServerContainer.getEndpoint()).build();
     }
 }

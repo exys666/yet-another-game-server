@@ -1,22 +1,20 @@
 package yags.external.news;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockserver.client.MockServerClient;
-import org.mockserver.model.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.cache.CacheManager;
 import yags.IntegrationTest;
 import yags.external.news.io.News;
 import yags.external.news.io.Type;
+import yags.test.ExternalServices;
 
 import java.time.Instant;
 import java.util.List;
 
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockserver.model.HttpRequest.request;
-import static org.mockserver.model.HttpResponse.response;
-import static org.mockserver.verify.VerificationTimes.exactly;
 
 @IntegrationTest
 class NewsServiceTests {
@@ -25,10 +23,20 @@ class NewsServiceTests {
     NewsService newsService;
 
     @Autowired
-    ObjectMapper objectMapper;
+    ExternalServices externalServices;
 
     @Autowired
-    MockServerClient mockServer;
+    CacheManager cacheManager;
+
+    @BeforeEach
+    void cleanUpCache() {
+        cacheManager.resetCaches();
+    }
+
+    @AfterEach
+    void cleanUp() {
+        externalServices.reset();
+    }
 
     @Test
     void shouldCache() {
@@ -41,10 +49,7 @@ class NewsServiceTests {
                 new News(Instant.now().minus(5, HOURS), Type.PROMOTION, "MSG_5")
         );
 
-        mockServer.when(request().withMethod("GET").withPath("/getNews/5"))
-                .respond(response()
-                        .withContentType(MediaType.APPLICATION_JSON)
-                        .withBody(objectMapper.writeValueAsString(news)));
+       externalServices.mockNews(news);
 
         // when
         var news1 = newsService.getLatest();
@@ -52,6 +57,6 @@ class NewsServiceTests {
 
         // then
         assertThat(news1).isEqualTo(news2);
-        mockServer.verify(request().withMethod("GET").withPath("/getNews/5"), exactly(1));
+        externalServices.verifyGetNewsCalledOnce();
     }
 }

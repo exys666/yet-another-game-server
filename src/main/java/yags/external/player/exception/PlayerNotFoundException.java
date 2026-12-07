@@ -2,7 +2,7 @@ package yags.external.player.exception;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import yags.io.PlayerId;
+import yags.player.io.PlayerId;
 
 @Getter
 @EqualsAndHashCode(callSuper = true)

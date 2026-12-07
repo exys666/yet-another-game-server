@@ -1,18 +1,17 @@
 package yags.external.player;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockserver.client.MockServerClient;
-import org.mockserver.model.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import yags.IntegrationTest;
 import yags.external.player.exception.PlayerNotFoundException;
-import yags.io.PlayerId;
+import yags.player.io.PlayerId;
+import yags.test.ExternalServices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockserver.model.HttpRequest.request;
-import static org.mockserver.model.HttpResponse.response;
-import static org.mockserver.verify.VerificationTimes.exactly;
 
 @IntegrationTest
 class PlayerProfileServiceTests {
@@ -21,7 +20,20 @@ class PlayerProfileServiceTests {
     PlayerProfileService playerProfileService;
 
     @Autowired
-    MockServerClient mockServer;
+    ExternalServices externalServices;
+
+    @Autowired
+    CacheManager cacheManager;
+
+    @BeforeEach
+    void cleanUpCache() {
+        cacheManager.resetCaches();
+    }
+
+    @AfterEach
+    void cleanUp() {
+        externalServices.reset();
+    }
 
     @Test
     void shouldCache() {
@@ -32,11 +44,8 @@ class PlayerProfileServiceTests {
         var player2Id = PlayerId.random();
         var name2 = "PLAYER 2";
 
-        mockServer.when(request().withMethod("GET").withPath("/getPlayerDisplayName/%s".formatted(player1Id)))
-                .respond(response().withContentType(MediaType.APPLICATION_JSON).withBody(name1));
-
-        mockServer.when(request().withMethod("GET").withPath("/getPlayerDisplayName/%s".formatted(player2Id)))
-                .respond(response().withContentType(MediaType.APPLICATION_JSON).withBody(name2));
+        externalServices.mockPlayerDisplayName(player1Id, name1);
+        externalServices.mockPlayerDisplayName(player2Id, name2);
 
         // when
         var name1_1 = playerProfileService.getPlayerDisplayName(player1Id);
@@ -53,8 +62,8 @@ class PlayerProfileServiceTests {
         assertThat(name2_1).isEqualTo(name2);
         assertThat(name2_2).isEqualTo(name2);
 
-        mockServer.verify(request().withMethod("GET").withPath("/getPlayerDisplayName/%s".formatted(player1Id)), exactly(1));
-        mockServer.verify(request().withMethod("GET").withPath("/getPlayerDisplayName/%s".formatted(player2Id)), exactly(1));
+        externalServices.verifyGePlayerProfileCalledOnce(player1Id);
+        externalServices.verifyGePlayerProfileCalledOnce(player2Id);
     }
 
     @Test
@@ -62,8 +71,7 @@ class PlayerProfileServiceTests {
         // given
         var playerId = PlayerId.random();
 
-        mockServer.when(request().withMethod("GET").withPath("/getPlayerDisplayName/%s".formatted(playerId)))
-                .respond(response().withStatusCode(404));
+        externalServices.mockPlayerDisplayNameNotFound(playerId);
 
         // when
         assertThatThrownBy(() -> {

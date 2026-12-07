@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import yags.external.player.exception.PlayerNotFoundException;
-import yags.io.PlayerId;
+import yags.player.io.PlayerId;
 
 @Service
 public class PlayerProfileService {

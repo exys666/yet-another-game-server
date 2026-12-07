@@ -1,21 +1,19 @@
 package yags.external.config;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockserver.client.MockServerClient;
-import org.mockserver.model.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.cache.CacheManager;
 import yags.IntegrationTest;
 import yags.external.config.io.Config;
 import yags.external.config.io.LevelConfig;
+import yags.test.ExternalServices;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockserver.model.HttpRequest.request;
-import static org.mockserver.model.HttpResponse.response;
-import static org.mockserver.verify.VerificationTimes.exactly;
 
 @IntegrationTest
 class ConfigServiceTests {
@@ -24,30 +22,39 @@ class ConfigServiceTests {
     ConfigService configService;
 
     @Autowired
-    ObjectMapper objectMapper;
+    ExternalServices externalServices;
 
     @Autowired
-    MockServerClient mockServer;
+    CacheManager cacheManager;
+
+    @BeforeEach
+    void cleanUpCache() {
+        cacheManager.resetCaches();
+    }
+
+    @AfterEach
+    void cleanUp() {
+        externalServices.reset();
+    }
 
     @Test
     void shouldCache() {
         // given
-        var config = new Config(List.of(
+        var levels = List.of(
                 new LevelConfig(UUID.randomUUID(), "Level 1", 10),
                 new LevelConfig(UUID.randomUUID(), "Level 5", 20)
-        ));
+        );
 
-        mockServer.when(request().withMethod("GET").withPath("/getConfig"))
-                .respond(response()
-                        .withContentType(MediaType.APPLICATION_JSON)
-                        .withBody(objectMapper.writeValueAsString(config)));
+        externalServices.mockConfig(levels);
 
         // when
         var config1 = configService.getConfig();
         var config2 = configService.getConfig();
 
         // then
-        assertThat(config1).isEqualTo(config2);
-        mockServer.verify(request().withMethod("GET").withPath("/getConfig"), exactly(1));
+        assertThat(config1).isEqualTo(new Config(levels));
+        assertThat(config2).isEqualTo(new Config(levels));
+
+        externalServices.verifyGeConfigCalledOnce();
     }
 }

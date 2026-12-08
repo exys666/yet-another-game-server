@@ -52,7 +52,7 @@ class StartBattleTests {
         externalServices.mockConfig(List.of(new LevelConfig(levelId, "Level", 1)));
 
         // when
-        var response = client.startBattle(playerId, levelId);
+        var response = client.startBattleRaw(playerId, levelId);
 
         // then
         response.expectStatus().isEqualTo(HttpStatus.OK);
@@ -70,7 +70,7 @@ class StartBattleTests {
         externalServices.mockConfig(List.of(new LevelConfig(LevelId.random(), "Other Level", 1)));
 
         // when
-        var response = client.startBattle(playerId, levelId);
+        var response = client.startBattleRaw(playerId, levelId);
 
         // then
         response.expectStatus().isEqualTo(HttpStatus.NOT_FOUND);
@@ -88,8 +88,8 @@ class StartBattleTests {
         externalServices.mockConfig(List.of(new LevelConfig(levelId, "Level", 1)));
 
         // when
-        var response1 = client.startBattle(playerId, levelId);
-        var response2 = client.startBattle(playerId, levelId);
+        var response1 = client.startBattleRaw(playerId, levelId);
+        var response2 = client.startBattleRaw(playerId, levelId);
 
         // then
         response1.expectStatus().isEqualTo(HttpStatus.OK);

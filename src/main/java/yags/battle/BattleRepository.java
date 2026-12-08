@@ -53,4 +53,38 @@ public class BattleRepository {
 
         return Optional.of(new BattleId(result.getFirst()));
     }
+
+    public Optional<BattleId> findBattle(PlayerId playerId, BattleId battleId) {
+        var result = jdbcTemplate.query("""
+                        SELECT battle_id
+                        FROM battles
+                        WHERE player_id = ?
+                        AND battle_id = ?
+                        FOR UPDATE;
+                        """,
+                (rs, num) -> rs.getObject("battle_id", UUID.class),
+                playerId.value(),
+                battleId.value()
+        );
+
+        if (result.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new BattleId(result.getFirst()));
+    }
+
+    public void endBattle(PlayerId playerId, BattleId battleId) {
+        var deleted = jdbcTemplate.update("""
+                        DELETE FROM battles
+                        WHERE player_id = ?
+                        AND battle_id = ?
+                        """,
+                playerId.value(),
+                battleId.value()
+        );
+        if (deleted != 1) {
+            throw new IllegalStateException("Expected 1 deleted row in `battles` table, but was %d".formatted(deleted));
+        }
+    }
 }

@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import yags.battle.BattleService;
+import yags.battle.exception.BattleNotFoundException;
 import yags.battle.exception.DailyLevelLimitExceededException;
 import yags.battle.exception.LevelNotFoundException;
 import yags.battle.io.Battle;
+import yags.battle.io.BattleId;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelId;
 import yags.player.io.PlayerId;
@@ -30,6 +32,15 @@ public class BattleController {
         return new Battle(id);
     }
 
+    @PutMapping("/completeBattle/{playerId}/battleId/{battleId}/score/{score}")
+    public void startBattle(
+            @PathVariable PlayerId playerId,
+            @PathVariable BattleId battleId,
+            @PathVariable int score
+    ) {
+        battleService.completeBattle(playerId, battleId);
+    }
+
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(LevelNotFoundException.class)
     public ErrorMessage handle(LevelNotFoundException ex) {
@@ -39,6 +50,12 @@ public class BattleController {
     @ResponseStatus(HttpStatus.PRECONDITION_FAILED)
     @ExceptionHandler(DailyLevelLimitExceededException.class)
     public ErrorMessage handle(DailyLevelLimitExceededException ex) {
+        return new ErrorMessage(ex.getMessage());
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(BattleNotFoundException.class)
+    public ErrorMessage handle(BattleNotFoundException ex) {
         return new ErrorMessage(ex.getMessage());
     }
 }

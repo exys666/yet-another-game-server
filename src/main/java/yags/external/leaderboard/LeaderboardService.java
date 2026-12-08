@@ -41,7 +41,7 @@ public class LeaderboardService {
     @CacheEvict(value = "player_leaderboard", key = "#playerId")
     public int updateScore(PlayerId playerId, int score) {
         client.updateLeaderboardScore(playerId, score);
-        var position =  client.getLeaderboardPosition(playerId);
+        var position = client.getLeaderboardPosition(playerId);
 
         if (position <= 10) {
             cacheManager.getCache("leaderboard").clear();

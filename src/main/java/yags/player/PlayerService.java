@@ -2,8 +2,9 @@ package yags.player;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import yags.activity.ActivityService;
 import yags.battle.BattleService;
-import yags.external.config.ConfigService;
 import yags.external.leaderboard.LeaderboardService;
 import yags.external.news.NewsService;
 import yags.external.player.PlayerProfileService;
@@ -19,7 +20,9 @@ public class PlayerService {
     private final NewsService newsService;
     private final LeaderboardService leaderboardService;
     private final BattleService battleService;
+    private final ActivityService activityService;
 
+    @Transactional
     public Player gerPlayer(PlayerId id) {
         var displayName = playerProfileService.getPlayerDisplayName(id);
         var news = newsService.getLatest();
@@ -29,6 +32,9 @@ public class PlayerService {
 
         var levels = battleService.getLevelsSummary(id);
 
+        var activity = activityService.getLatestActivity(id);
+        activityService.recordActivity(id);
+
         return new Player(
                 id,
                 displayName,
@@ -37,7 +43,8 @@ public class PlayerService {
                         playerBoard,
                         leaderboard
                 ),
-                levels
+                levels,
+                activity.orElse(null)
         );
     }
 }

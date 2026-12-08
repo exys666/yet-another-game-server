@@ -49,7 +49,7 @@ class NewsServiceTests {
                 new News(Instant.now().minus(5, HOURS), Type.PROMOTION, "MSG_5")
         );
 
-       externalServices.mockNews(news);
+        externalServices.mockNews(news);
 
         // when
         var news1 = newsService.getLatest();

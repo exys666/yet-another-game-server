@@ -23,6 +23,7 @@ public class NewsService {
         return client.get()
                 .uri("/getNews/5")
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<News>>() {});
+                .body(new ParameterizedTypeReference<List<News>>() {
+                });
     }
 }

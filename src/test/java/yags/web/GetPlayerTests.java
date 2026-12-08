@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import yags.IntegrationTest;
+import yags.activity.ActivityService;
 import yags.battle.io.LevelFullSummary;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelConfig;
@@ -42,6 +43,9 @@ class GetPlayerTests {
 
     @Autowired
     CacheManager cacheManager;
+
+    @Autowired
+    ActivityService activityService;
 
     @BeforeEach
     void cleanUpCache() {
@@ -103,6 +107,7 @@ class GetPlayerTests {
         externalServices.mockNews(news);
 
         client.startBattle(playerId, levels.get(1).id());
+        var lastActivity = activityService.getLatestActivity(playerId);
 
         // when
         var response = client.getPlayer(playerId);
@@ -122,7 +127,8 @@ class GetPlayerTests {
                 List.of(
                         new LevelFullSummary(levels.get(0).id(), levels.get(0).name(), 0),
                         new LevelFullSummary(levels.get(1).id(), levels.get(1).name(), 1)
-                )
+                ),
+                lastActivity.orElseThrow()
         ));
     }
 

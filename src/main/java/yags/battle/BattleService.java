@@ -3,6 +3,7 @@ package yags.battle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import yags.activity.ActivityService;
 import yags.battle.exception.BattleNotFoundException;
 import yags.battle.exception.DailyLevelLimitExceededException;
 import yags.battle.exception.LevelNotFoundException;
@@ -23,14 +24,19 @@ public class BattleService {
 
     private final BattleRepository battleRepository;
     private final ConfigService configService;
+    private final ActivityService activityService;
 
     @Transactional
     public BattleId startBattle(PlayerId playerId, LevelId levelId) {
         var config = configService.getConfig();
         var level = config.findLevel(levelId).orElseThrow(() -> new LevelNotFoundException(levelId));
 
-        return battleRepository.startBattle(playerId, levelId, LocalDate.now(), level.maxAttempts())
+        var id = battleRepository.startBattle(playerId, levelId, LocalDate.now(), level.maxAttempts())
                 .orElseThrow(() -> new DailyLevelLimitExceededException(playerId, levelId));
+
+        activityService.recordActivity(playerId);
+
+        return id;
     }
 
     @Transactional
@@ -38,6 +44,7 @@ public class BattleService {
         var found = battleRepository.findBattle(playerId, battleId)
                 .orElseThrow(() -> new BattleNotFoundException(battleId));
         battleRepository.endBattle(playerId, found);
+        activityService.recordActivity(playerId);
     }
 
     @Transactional

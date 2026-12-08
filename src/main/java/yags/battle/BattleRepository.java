@@ -4,10 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import yags.battle.io.BattleId;
+import yags.battle.io.LevelSummary;
 import yags.external.config.io.LevelId;
 import yags.player.io.PlayerId;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,6 +18,22 @@ import java.util.UUID;
 public class BattleRepository {
 
     private final JdbcTemplate jdbcTemplate;
+
+    public List<LevelSummary> getLevelsSummary(PlayerId playerId) {
+        return jdbcTemplate.query("""
+                        SELECT level_id, counter
+                        FROM daily_levels
+                        WHERE play_date = ?
+                        AND player_id = ?;
+                        """,
+                (rs, num) -> new LevelSummary(
+                        new LevelId(rs.getObject("level_id", UUID.class)),
+                        rs.getInt("counter")
+                ),
+                LocalDate.now(),
+                playerId.value()
+        );
+    }
 
     public Optional<BattleId> startBattle(PlayerId playerId, LevelId levelId, LocalDate date, int dailyLimit) {
         var result = jdbcTemplate.query("""

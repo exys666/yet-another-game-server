@@ -7,11 +7,15 @@ import yags.battle.exception.BattleNotFoundException;
 import yags.battle.exception.DailyLevelLimitExceededException;
 import yags.battle.exception.LevelNotFoundException;
 import yags.battle.io.BattleId;
+import yags.battle.io.LevelFullSummary;
+import yags.battle.io.LevelSummary;
 import yags.external.config.ConfigService;
 import yags.external.config.io.LevelId;
 import yags.player.io.PlayerId;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,5 +38,21 @@ public class BattleService {
         var found = battleRepository.findBattle(playerId, battleId)
                 .orElseThrow(() -> new BattleNotFoundException(battleId));
         battleRepository.endBattle(playerId, found);
+    }
+
+    @Transactional
+    public List<LevelFullSummary> getLevelsSummary(PlayerId playerId) {
+        var config = configService.getConfig();
+
+        var counters = battleRepository.getLevelsSummary(playerId).stream()
+                .collect(Collectors.toMap(LevelSummary::id, LevelSummary::playCount));
+
+        return config.levels().stream()
+                .map(l -> new LevelFullSummary(
+                        l.id(),
+                        l.name(),
+                        counters.getOrDefault(l.id(), 0)
+                ))
+                .toList();
     }
 }

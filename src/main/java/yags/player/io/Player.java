@@ -2,6 +2,7 @@ package yags.player.io;
 
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
+import yags.battle.io.LevelFullSummary;
 import yags.external.news.io.News;
 
 import java.util.List;
@@ -13,6 +14,7 @@ public record Player(
         PlayerId id,
         String displayName,
         List<News> news,
-        PlayerLeaderboard leaderboard
+        PlayerLeaderboard leaderboard,
+        List<LevelFullSummary> levels
 ) {
 }

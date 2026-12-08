@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import yags.IntegrationTest;
+import yags.battle.io.LevelFullSummary;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelConfig;
 import yags.external.config.io.LevelId;
@@ -101,6 +102,8 @@ class GetPlayerTests {
         externalServices.mockConfig(levels);
         externalServices.mockNews(news);
 
+        client.startBattle(playerId, levels.get(1).id());
+
         // when
         var response = client.getPlayer(playerId);
 
@@ -115,6 +118,10 @@ class GetPlayerTests {
                 new PlayerLeaderboard(
                         convert(board, List.of("Unknown", "Unknown", "Joe Doe", "Unknown", "Unknown"), 18),
                         convert(top, Collections.nCopies(10, "Unknown"), 1)
+                ),
+                List.of(
+                        new LevelFullSummary(levels.get(0).id(), levels.get(0).name(), 0),
+                        new LevelFullSummary(levels.get(1).id(), levels.get(1).name(), 1)
                 )
         ));
     }
@@ -149,4 +156,6 @@ class GetPlayerTests {
                 })
                 .toList();
     }
+
+
 }

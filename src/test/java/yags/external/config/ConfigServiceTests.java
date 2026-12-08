@@ -8,6 +8,7 @@ import org.springframework.cache.CacheManager;
 import yags.IntegrationTest;
 import yags.external.config.io.Config;
 import yags.external.config.io.LevelConfig;
+import yags.external.config.io.LevelId;
 import yags.test.ExternalServices;
 
 import java.util.List;
@@ -41,8 +42,8 @@ class ConfigServiceTests {
     void shouldCache() {
         // given
         var levels = List.of(
-                new LevelConfig(UUID.randomUUID(), "Level 1", 10),
-                new LevelConfig(UUID.randomUUID(), "Level 5", 20)
+                new LevelConfig(LevelId.random(), "Level 1", 10),
+                new LevelConfig(LevelId.random(), "Level 5", 20)
         );
 
         externalServices.mockConfig(levels);

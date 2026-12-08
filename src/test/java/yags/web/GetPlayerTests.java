@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import yags.IntegrationTest;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelConfig;
+import yags.external.config.io.LevelId;
 import yags.external.news.io.News;
 import yags.external.news.io.Type;
 import yags.player.io.Player;
@@ -19,14 +20,13 @@ import yags.test.TestClient;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @IntegrationTest
 @DisplayName("getPlayer/{playerId}")
-class PlayerControllerTests {
+class GetPlayerTests {
 
     @Autowired
     TestClient client;
@@ -63,8 +63,8 @@ class PlayerControllerTests {
 
         externalServices.mockPlayerDisplayName(playerId, name);
         externalServices.mockConfig(List.of(
-                new LevelConfig(UUID.randomUUID(), "Level 1", 10),
-                new LevelConfig(UUID.randomUUID(), "Level 2", 20)
+                new LevelConfig(LevelId.random(), "Level 1", 10),
+                new LevelConfig(LevelId.random(), "Level 2", 20)
         ));
         externalServices.mockNews(news);
 

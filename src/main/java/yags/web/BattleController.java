@@ -13,8 +13,10 @@ import yags.battle.exception.DailyLevelLimitExceededException;
 import yags.battle.exception.LevelNotFoundException;
 import yags.battle.io.Battle;
 import yags.battle.io.BattleId;
+import yags.battle.io.CompletedBattle;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelId;
+import yags.external.leaderboard.LeaderboardService;
 import yags.player.io.PlayerId;
 
 @RestController
@@ -22,6 +24,7 @@ import yags.player.io.PlayerId;
 public class BattleController {
 
     private final BattleService battleService;
+    private final LeaderboardService leaderboardService;
 
     @PutMapping("/startBattle/{playerId}/levelId/{levelId}")
     public Battle startBattle(
@@ -33,12 +36,18 @@ public class BattleController {
     }
 
     @PutMapping("/completeBattle/{playerId}/battleId/{battleId}/score/{score}")
-    public void startBattle(
+    public CompletedBattle completeBattle(
             @PathVariable PlayerId playerId,
             @PathVariable BattleId battleId,
             @PathVariable int score
     ) {
         battleService.completeBattle(playerId, battleId);
+        try {
+            var position = leaderboardService.updateScore(playerId, score);
+            return new CompletedBattle(position);
+        } catch (Exception ex) {
+            return new CompletedBattle(null);
+        }
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)

@@ -11,15 +11,20 @@ import yags.IntegrationTest;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelConfig;
 import yags.external.config.io.LevelId;
+import yags.external.leaderboard.io.LeaderboardEntry;
+import yags.external.leaderboard.io.LeaderboardFullEntry;
 import yags.external.news.io.News;
 import yags.external.news.io.Type;
 import yags.player.io.Player;
 import yags.player.io.PlayerId;
+import yags.player.io.PlayerLeaderboard;
 import yags.test.ExternalServices;
 import yags.test.TestClient;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,11 +66,39 @@ class GetPlayerTests {
                 new News(Instant.now().minus(5, HOURS), Type.PROMOTION, "MSG_5")
         );
 
-        externalServices.mockPlayerDisplayName(playerId, name);
-        externalServices.mockConfig(List.of(
+        var levels = (List.of(
                 new LevelConfig(LevelId.random(), "Level 1", 10),
                 new LevelConfig(LevelId.random(), "Level 2", 20)
         ));
+
+        var top = List.of(
+                new LeaderboardEntry(PlayerId.random(), 1000),
+                new LeaderboardEntry(PlayerId.random(), 900),
+                new LeaderboardEntry(PlayerId.random(), 800),
+                new LeaderboardEntry(PlayerId.random(), 700),
+                new LeaderboardEntry(PlayerId.random(), 600),
+                new LeaderboardEntry(PlayerId.random(), 500),
+                new LeaderboardEntry(PlayerId.random(), 400),
+                new LeaderboardEntry(PlayerId.random(), 300),
+                new LeaderboardEntry(PlayerId.random(), 200),
+                new LeaderboardEntry(PlayerId.random(), 100)
+        );
+
+        var board = List.of(
+                new LeaderboardEntry(PlayerId.random(), 100),
+                new LeaderboardEntry(PlayerId.random(), 90),
+                new LeaderboardEntry(playerId, 85),
+                new LeaderboardEntry(PlayerId.random(), 80),
+                new LeaderboardEntry(PlayerId.random(), 70)
+        );
+
+
+        externalServices.mockPlayerDisplayName(playerId, name);
+        externalServices.mockAllPlayersDisplayName("Unknown");
+        externalServices.mockLeaderboard(1, 10, top);
+        externalServices.mockLeaderboard(18, 22, board);
+        externalServices.mockLeaderboardPlayerPosition(playerId, 20);
+        externalServices.mockConfig(levels);
         externalServices.mockNews(news);
 
         // when
@@ -78,7 +111,11 @@ class GetPlayerTests {
         assertThat(player).isEqualTo(new Player(
                 playerId,
                 name,
-                news
+                news,
+                new PlayerLeaderboard(
+                        convert(board, List.of("Unknown", "Unknown", "Joe Doe", "Unknown", "Unknown"), 18),
+                        convert(top, Collections.nCopies(10, "Unknown"), 1)
+                )
         ));
     }
 
@@ -97,5 +134,19 @@ class GetPlayerTests {
 
         var body = response.expectBody(ErrorMessage.class).returnResult().getResponseBody();
         assertThat(body).isEqualTo(new ErrorMessage("Player (%s) not found".formatted(playerId)));
+    }
+
+    private List<LeaderboardFullEntry> convert(List<LeaderboardEntry> board, List<String> names, int startPosition) {
+        return IntStream.range(0, board.size())
+                .mapToObj(i -> {
+                    var entry = board.get(i);
+                    return new LeaderboardFullEntry(
+                            entry.playerId(),
+                            i + startPosition,
+                            entry.score(),
+                            names.get(i)
+                    );
+                })
+                .toList();
     }
 }

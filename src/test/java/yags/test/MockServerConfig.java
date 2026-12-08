@@ -40,4 +40,10 @@ public class MockServerConfig {
     public RestClient playerProfileClient(RestClient.Builder restClientBuilder, MockServerContainer mockServerContainer) {
         return restClientBuilder.baseUrl(mockServerContainer.getEndpoint()).build();
     }
+
+    @Bean
+    @Primary
+    public RestClient leaderboardRestClient(RestClient.Builder restClientBuilder, MockServerContainer mockServerContainer) {
+        return restClientBuilder.baseUrl(mockServerContainer.getEndpoint()).build();
+    }
 }

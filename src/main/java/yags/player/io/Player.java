@@ -12,6 +12,7 @@ public record Player(
         @JsonDeserialize(using = PlayerId.Deserializer.class)
         PlayerId id,
         String displayName,
-        List<News> news
+        List<News> news,
+        PlayerLeaderboard leaderboard
 ) {
 }

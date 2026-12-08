@@ -43,6 +43,21 @@ public class CacheConfig {
                         .build()
         );
 
+        cacheManager.registerCustomCache(
+                "leaderboard",
+                Caffeine.newBuilder()
+                        .expireAfterWrite(10, TimeUnit.MINUTES)
+                        .maximumSize(1)
+                        .build()
+        );
+
+        cacheManager.registerCustomCache(
+                "player_leaderboard",
+                Caffeine.newBuilder()
+                        .expireAfterWrite(5, TimeUnit.MINUTES)
+                        .build()
+        );
+
         return cacheManager;
     }
 }

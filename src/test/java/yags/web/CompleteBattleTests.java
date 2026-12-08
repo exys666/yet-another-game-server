@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import yags.IntegrationTest;
-import yags.battle.io.Battle;
 import yags.battle.io.BattleId;
+import yags.battle.io.CompletedBattle;
 import yags.common.io.ErrorMessage;
 import yags.external.config.io.LevelConfig;
 import yags.external.config.io.LevelId;
@@ -52,6 +52,7 @@ class CompleteBattleTests {
         var levelId = LevelId.random();
 
         externalServices.mockConfig(List.of(new LevelConfig(levelId, "Level", 1)));
+        externalServices.mockLeaderboardPlayerPosition(playerId, 666);
 
         var battleId = client.startBattle(playerId, levelId);
 
@@ -61,7 +62,8 @@ class CompleteBattleTests {
         // then
         response.expectStatus().isEqualTo(HttpStatus.OK);
 
-        // TODO check body with leaderboard
+        var body = response.expectBody(CompletedBattle.class).returnResult().getResponseBody();
+        assertThat(body.leaderboardPosition()).isEqualTo(666);
     }
 
     @Test

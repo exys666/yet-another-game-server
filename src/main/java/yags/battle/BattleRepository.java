@@ -3,6 +3,7 @@ package yags.battle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import yags.battle.io.BattleId;
 import yags.battle.io.LevelSummary;
 import yags.external.config.io.LevelId;
@@ -33,6 +34,14 @@ public class BattleRepository {
                 LocalDate.now(),
                 playerId.value()
         );
+    }
+
+    @Transactional
+    public void cleanUpOldDailyLimits() {
+        jdbcTemplate.update("""
+                DELETE FROM daily_levels
+                WHERE play_date < CURRENT_DATE - INTERVAL '3 days'
+                """);
     }
 
     public Optional<BattleId> startBattle(PlayerId playerId, LevelId levelId, LocalDate date, int dailyLimit) {
